@@ -1,0 +1,685 @@
+{
+  "backend": "R",
+  "entry_point": "scwbScrapper::register_operation_pack",
+  "namespace": "scwbscrapper",
+  "operations": [
+    {
+      "name": "rna_qc",
+      "qualified_name": "scwbscrapper::rna_qc",
+      "title": "Assess RNA count quality",
+      "description": "Report library size, detected genes and a suggested QC flag without changing the cell selection.",
+      "runner": ".qc",
+      "dependencies": [
+        {
+          "disposition": "required",
+          "import_probe": "wb_partition_axis",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "requirement_id": "scworkbench_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "make_se",
+          "kind": "r_package",
+          "name": "scwbBioc",
+          "requirement_id": "scwbbioc_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "quickRnaQc.se",
+          "kind": "r_package",
+          "name": "scrapper",
+          "requirement_id": "scrapper_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.8.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "assay",
+          "kind": "r_package",
+          "name": "SummarizedExperiment",
+          "requirement_id": "summarizedexperiment_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.36.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "colSums",
+          "kind": "r_package",
+          "name": "Matrix",
+          "requirement_id": "matrix_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.5.0"
+          }
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size": {
+            "default": 2000.0,
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          }
+        }
+      },
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "matrix_contract": {
+            "measurement": "counts",
+            "feature_types": [
+              "gene"
+            ]
+          },
+          "participation": "selected",
+          "read_mode": "ordered_cells",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "kind": "obs_table",
+          "entity_kind": "cell",
+          "table_type": "scrapper_rna_qc"
+        }
+      ],
+      "promotion_closure": {
+        "metrics": [
+          "metrics"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "rna",
+          "qc",
+          "depth",
+          "detected"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "RNA matrix",
+            "help": "Gene rows and cell columns. Supply nonnegative integer counts."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Cells per I/O block. The complete selected assay must fit in memory."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "metrics",
+            "description": "Per-cell counts, detection and suggested retention.",
+            "columns": [
+              {
+                "name": "sum",
+                "type": "numeric",
+                "description": "Library total across selected genes."
+              },
+              {
+                "name": "detected",
+                "type": "numeric",
+                "description": "Number of genes with nonzero counts."
+              },
+              {
+                "name": "keep",
+                "type": "logical",
+                "description": "Whether this cell passes the suggested thresholds."
+              },
+              {
+                "name": "cell_id",
+                "type": "character",
+                "description": "Input cell identifier."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "normalize_rna",
+      "qualified_name": "scwbscrapper::normalize_rna",
+      "title": "Normalize RNA library sizes",
+      "description": "Calculate natural log of one plus counts scaled to the target library total. Exclude zero-depth cells first.",
+      "runner": ".normalize",
+      "dependencies": [
+        {
+          "disposition": "required",
+          "import_probe": "wb_partition_axis",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "requirement_id": "scworkbench_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "make_se",
+          "kind": "r_package",
+          "name": "scwbBioc",
+          "requirement_id": "scwbbioc_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "normalizeRnaCounts.se",
+          "kind": "r_package",
+          "name": "scrapper",
+          "requirement_id": "scrapper_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.8.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "assay",
+          "kind": "r_package",
+          "name": "SummarizedExperiment",
+          "requirement_id": "summarizedexperiment_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.36.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "colSums",
+          "kind": "r_package",
+          "name": "Matrix",
+          "requirement_id": "matrix_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.5.0"
+          }
+        }
+      ],
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size": {
+            "default": 2000.0,
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "output_matrix_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overwrite": {
+            "default": false,
+            "type": "boolean"
+          },
+          "scale_factor": {
+            "default": 10000.0,
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "matrix_contract": {
+            "measurement": "counts",
+            "feature_types": [
+              "gene"
+            ]
+          },
+          "participation": "selected",
+          "read_mode": "ordered_cells",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "measurement": "log1p_relative_counts",
+          "axis_source": "matrix",
+          "matrix_id_parameter": "output_matrix_id",
+          "overwrite_parameter": "overwrite",
+          "layer": {
+            "parameter": "scale_factor",
+            "prefix": "log1p_cp"
+          }
+        }
+      ],
+      "promotion_closure": {
+        "matrix": [
+          "matrix"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "rna",
+          "normalize",
+          "logcounts"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "RNA matrix",
+            "help": "Gene rows and cell columns. Supply nonnegative integer counts."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Cells per I/O block. The complete selected assay must fit in memory."
+          },
+          {
+            "name": "output_matrix_id",
+            "type": "string",
+            "help": "Identifier for the new matrix in the bundle. Choose an unused name."
+          },
+          {
+            "name": "overwrite",
+            "type": "bool",
+            "help": "Permit replacement of an existing output with the requested identifier where supported."
+          },
+          {
+            "name": "scale_factor",
+            "type": "dbl",
+            "help": "Target library size before applying log1p to normalized counts."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "matrix",
+            "description": "Gene-by-cell log1p relative counts for variable gene selection."
+          }
+        ]
+      }
+    },
+    {
+      "name": "variable_genes",
+      "qualified_name": "scwbscrapper::variable_genes",
+      "title": "Select highly variable genes",
+      "description": "Fit a mean-variance trend on log1p relative RNA counts. Return statistics and selection for every gene.",
+      "runner": ".hvg",
+      "dependencies": [
+        {
+          "disposition": "required",
+          "import_probe": "wb_partition_axis",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "requirement_id": "scworkbench_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "make_se",
+          "kind": "r_package",
+          "name": "scwbBioc",
+          "requirement_id": "scwbbioc_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "chooseRnaHvgs.se",
+          "kind": "r_package",
+          "name": "scrapper",
+          "requirement_id": "scrapper_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.8.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "assay",
+          "kind": "r_package",
+          "name": "SummarizedExperiment",
+          "requirement_id": "summarizedexperiment_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.36.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "colSums",
+          "kind": "r_package",
+          "name": "Matrix",
+          "requirement_id": "matrix_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.5.0"
+          }
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size": {
+            "default": 2000.0,
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 2000
+          }
+        }
+      },
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "matrix_contract": {
+            "measurement": "log1p_relative_counts",
+            "feature_types": [
+              "gene"
+            ]
+          },
+          "participation": "selected",
+          "read_mode": "ordered_cells",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "genes",
+          "kind": "feature_table",
+          "table_type": "scrapper_variable_genes",
+          "feature_associations": {
+            "policy": "supplied",
+            "registry_source": "matrix"
+          }
+        }
+      ],
+      "promotion_closure": {
+        "genes": [
+          "genes"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "rna",
+          "hvg",
+          "variance",
+          "selection"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "RNA matrix",
+            "help": "Gene rows and cell columns. Use log1p relative counts from normalize_rna."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Cells per I/O block. The complete selected assay must fit in memory."
+          },
+          {
+            "name": "top",
+            "type": "int",
+            "help": "Target number of genes ranked by excess variance."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "genes",
+            "description": "Per-gene variance statistics and selection flag.",
+            "columns": [
+              {
+                "name": "means",
+                "type": "double",
+                "description": "Mean log expression."
+              },
+              {
+                "name": "variances",
+                "type": "double",
+                "description": "Observed variance."
+              },
+              {
+                "name": "fitted",
+                "type": "double",
+                "description": "Variance fitted by the trend."
+              },
+              {
+                "name": "residuals",
+                "type": "double",
+                "description": "Observed variance minus fitted trend."
+              },
+              {
+                "name": "hvg",
+                "type": "logical",
+                "description": "Selected as highly variable."
+              },
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Input gene identifier."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pseudobulk",
+      "qualified_name": "scwbscrapper::pseudobulk",
+      "title": "Sum RNA counts by group",
+      "description": "Aggregate counts across cells within each categorical group and report the group size.",
+      "runner": ".aggregate",
+      "dependencies": [
+        {
+          "disposition": "required",
+          "import_probe": "wb_partition_axis",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "requirement_id": "scworkbench_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "make_se",
+          "kind": "r_package",
+          "name": "scwbBioc",
+          "requirement_id": "scwbbioc_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "aggregateAcrossCells.se",
+          "kind": "r_package",
+          "name": "scrapper",
+          "requirement_id": "scrapper_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.8.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "assay",
+          "kind": "r_package",
+          "name": "SummarizedExperiment",
+          "requirement_id": "summarizedexperiment_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.36.0"
+          }
+        },
+        {
+          "disposition": "required",
+          "import_probe": "colSums",
+          "kind": "r_package",
+          "name": "Matrix",
+          "requirement_id": "matrix_runtime",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.5.0"
+          }
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size": {
+            "default": 2000.0,
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          }
+        }
+      },
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "matrix_contract": {
+            "measurement": "counts",
+            "feature_types": [
+              "gene"
+            ]
+          },
+          "participation": "selected",
+          "read_mode": "ordered_cells",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks"
+        },
+        {
+          "name": "groups",
+          "kind": "cell_vector",
+          "participation": "selected",
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "categorical"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "totals",
+          "kind": "obs_table",
+          "entity_kind": "feature_group",
+          "table_type": "scrapper_pseudobulk"
+        }
+      ],
+      "promotion_closure": {
+        "totals": [
+          "totals"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "rna",
+          "aggregate",
+          "sum",
+          "group",
+          "pseudobulk"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "RNA matrix",
+            "help": "Gene rows and cell columns. Supply nonnegative integer counts."
+          },
+          {
+            "name": "groups",
+            "label": "Groups",
+            "help": "One categorical label per selected cell, such as a biological replicate."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Cells per I/O block. The complete selected assay must fit in memory."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "totals",
+            "description": "A long table with one row per gene and group.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Input gene identifier."
+              },
+              {
+                "name": "group",
+                "type": "character",
+                "description": "Group label."
+              },
+              {
+                "name": "n_cells",
+                "type": "integer",
+                "description": "Number of cells assigned to this group."
+              },
+              {
+                "name": "total",
+                "type": "double",
+                "description": "Summed counts for this gene and group."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "package": {
+    "name": "scwbScrapper",
+    "version": "0.1.0"
+  },
+  "schema_version": "scworkbench.operation_pack.current"
+}

@@ -1,0 +1,5 @@
+operation	file	arguments
+scwbscrapper::rna_qc	rna.R	-
+scwbscrapper::normalize_rna	rna.R	-
+scwbscrapper::variable_genes	rna.R	-
+scwbscrapper::pseudobulk	rna.R	-

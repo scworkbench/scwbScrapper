@@ -1,0 +1,94 @@
+{
+  "scwbscrapper::rna_qc": {
+    "purpose": "Report library size, detected genes and a suggested QC flag without changing the cell selection.",
+    "assumptions": "Gene rows and cell columns. Supply nonnegative integer counts.",
+    "algorithm": "Compute per-cell sums and detection, then estimate global lower thresholds with scrapper defaults.",
+    "definition": "Detection means a positive count. The keep flag is advisory. No subset proportions are used.",
+    "outputs": "Per-cell counts, detection and suggested retention.",
+    "computation": "Single-threaded CPU. Input blocks are assembled in memory for the selected cells and genes.",
+    "reproducibility": "Preserve selected axes, operation parameters, input identities and scrapper version.",
+    "compatibility": "Use RNA gene measurements. Gene rows and cell columns. Supply nonnegative integer counts.",
+    "limitations": "No automatic filtering or sample-specific thresholding.",
+    "references": "scrapper::quickRnaQc.se",
+    "capabilities": {
+      "transformation": "rna_qc"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic RNA and direct R checks",
+        "scope": "256 genes, 120 cells, three groups",
+        "check": "rna_lifecycle",
+        "result": "Check scientific outputs, retention and strict replay."
+      }
+    ]
+  },
+  "scwbscrapper::normalize_rna": {
+    "purpose": "Calculate natural log of one plus counts scaled to the target library total. Exclude zero-depth cells first.",
+    "assumptions": "Gene rows and cell columns. Supply nonnegative integer counts.",
+    "algorithm": "Divide each count by the library size relative to scale_factor, then take log1p.",
+    "definition": "The default target is 10000. Use the natural logarithm and a unit pseudocount without centering size factors.",
+    "outputs": "Gene-by-cell log1p relative counts for variable gene selection.",
+    "computation": "Single-threaded CPU. Input blocks are assembled in memory for the selected cells and genes.",
+    "reproducibility": "Preserve selected axes, operation parameters, input identities and scrapper version.",
+    "compatibility": "Use RNA gene measurements. Gene rows and cell columns. Supply nonnegative integer counts.",
+    "limitations": "Zero-depth cells must be excluded before normalization.",
+    "references": "scrapper::normalizeRnaCounts.se",
+    "capabilities": {
+      "transformation": "normalize_rna"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic RNA and direct R checks",
+        "scope": "256 genes, 120 cells, three groups",
+        "check": "rna_lifecycle",
+        "result": "Check scientific outputs, retention and strict replay."
+      }
+    ]
+  },
+  "scwbscrapper::variable_genes": {
+    "purpose": "Fit a mean-variance trend on log1p relative RNA counts. Return statistics and selection for every gene.",
+    "assumptions": "Gene rows and cell columns. Use log1p relative counts from normalize_rna.",
+    "algorithm": "Fit the mean-variance trend with scrapper defaults and rank the residuals.",
+    "definition": "The hvg column marks selected genes. Ties and selection bounds can change the number returned.",
+    "outputs": "Per-gene variance statistics and selection flag.",
+    "computation": "Single-threaded CPU. Input blocks are assembled in memory for the selected cells and genes.",
+    "reproducibility": "Preserve selected axes, operation parameters, input identities and scrapper version.",
+    "compatibility": "Use RNA gene measurements. Gene rows and cell columns. Use log1p relative counts from normalize_rna.",
+    "limitations": "A small or constant gene panel can be insufficient for fitting.",
+    "references": "scrapper::chooseRnaHvgs.se",
+    "capabilities": {
+      "transformation": "variable_genes"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic RNA and direct R checks",
+        "scope": "256 genes, 120 cells, three groups",
+        "check": "rna_lifecycle",
+        "result": "Check scientific outputs, retention and strict replay."
+      }
+    ]
+  },
+  "scwbscrapper::pseudobulk": {
+    "purpose": "Aggregate counts across cells within each categorical group and report the group size.",
+    "assumptions": "Gene rows and cell columns. Supply nonnegative integer counts. One categorical label per selected cell, such as a biological replicate.",
+    "algorithm": "Sum raw gene counts over the cells of each label.",
+    "definition": "Each row identifies one group and gene. n_cells counts contributing cells, including zeros.",
+    "outputs": "A long table with one row per gene and group.",
+    "computation": "Single-threaded CPU. Input blocks are assembled in memory for the selected cells and genes.",
+    "reproducibility": "Preserve selected axes, operation parameters, input identities and scrapper version.",
+    "compatibility": "Use RNA gene measurements. Gene rows and cell columns. Supply nonnegative integer counts.",
+    "limitations": "A label defines the grouping. Biological replication must be established separately.",
+    "references": "scrapper::aggregateAcrossCells.se",
+    "capabilities": {
+      "transformation": "pseudobulk"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic RNA and direct R checks",
+        "scope": "256 genes, 120 cells, three groups",
+        "check": "rna_lifecycle",
+        "result": "Check scientific outputs, retention and strict replay."
+      }
+    ]
+  }
+}
