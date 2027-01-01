@@ -1,5 +1,8 @@
 # scwbScrapper
 
+[Start here with scwbClient](https://github.com/scworkbench/scwbClient/blob/candidate/release-01/START-HERE.md) · Open a synthetic investigation and compare two analyses.
+
+
 Four scworkbench operations wrap the experiment interfaces in scrapper 1.8.0. The pack uses scwbBioc and the public scworkbench SDK. Read the [runnable example](inst/examples/rna.R) to build a synthetic bundle and inspect a retained result.
 
 ## Use from scwbClient
