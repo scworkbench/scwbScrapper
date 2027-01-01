@@ -1,7 +1,7 @@
 Package: scwbScrapper
 Title: RNA Operations for scworkbench Using scrapper
 Version: 0.1.0
-Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
+Authors@R: person("Hendrik", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Single-cell RNA quality control, normalization, variable gene
     selection and pseudobulk totals using transient Bioconductor experiments.
 License: MIT + file LICENSE
